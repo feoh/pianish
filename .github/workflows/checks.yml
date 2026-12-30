@@ -1,0 +1,42 @@
+name: Checks
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  dsp:
+    name: DSP tests (${{ matrix.os }})
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: make test
+
+  rack-linux:
+    name: Rack SDK build (Linux x64)
+    runs-on: ubuntu-latest
+    env:
+      SDK_VERSION: 2.6.6
+      SDK_SHA256: 420da2452def7b195f98e3a0650c35f1e0f058a98a71840b4347d3d203618532
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Fetch and verify Rack SDK
+        run: |
+          curl -fsSL --retry 3 "https://vcvrack.com/downloads/Rack-SDK-${SDK_VERSION}-lin-x64.zip" -o rack-sdk.zip
+          echo "${SDK_SHA256}  rack-sdk.zip" | sha256sum --check
+          unzip -q rack-sdk.zip -d "$RUNNER_TEMP"
+      - name: Build local-test package
+        run: make -j2 test-rack dist RACK_DIR="$RUNNER_TEMP/Rack-SDK"
+      - name: Verify archive layout
+        run: |
+          tar --zstd -tf dist/*.vcvplugin | tee archive.txt
+          grep -Fx pianish/plugin.so archive.txt
+          grep -Fx pianish/plugin.json archive.txt
+          grep -Fx pianish/res/StruckStrings.svg archive.txt

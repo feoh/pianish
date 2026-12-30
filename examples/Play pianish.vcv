@@ -1,0 +1,75 @@
+{
+  "version": "2.6.6",
+  "modules": [
+    {
+      "id": 1,
+      "plugin": "Core",
+      "model": "MIDIToCVInterface",
+      "pos": [0, 0],
+      "data": {
+        "channels": 8,
+        "polyMode": 0,
+        "midi": {
+          "driver": -11,
+          "deviceName": "QWERTY keyboard (US)",
+          "channel": -1
+        }
+      }
+    },
+    {
+      "id": 2,
+      "plugin": "pianish",
+      "model": "StruckStrings",
+      "version": "2.0.0",
+      "pos": [8, 0]
+    },
+    {
+      "id": 3,
+      "plugin": "Core",
+      "model": "AudioInterface2",
+      "pos": [28, 0]
+    }
+  ],
+  "cables": [
+    {
+      "id": 1,
+      "outputModuleId": 1,
+      "outputId": 0,
+      "inputModuleId": 2,
+      "inputId": 0,
+      "color": "#ffb437"
+    },
+    {
+      "id": 2,
+      "outputModuleId": 1,
+      "outputId": 1,
+      "inputModuleId": 2,
+      "inputId": 1,
+      "color": "#f3374b"
+    },
+    {
+      "id": 3,
+      "outputModuleId": 1,
+      "outputId": 2,
+      "inputModuleId": 2,
+      "inputId": 2,
+      "color": "#00b56e"
+    },
+    {
+      "id": 4,
+      "outputModuleId": 2,
+      "outputId": 0,
+      "inputModuleId": 3,
+      "inputId": 0,
+      "color": "#3695ef"
+    },
+    {
+      "id": 5,
+      "outputModuleId": 2,
+      "outputId": 1,
+      "inputModuleId": 3,
+      "inputId": 1,
+      "color": "#3695ef"
+    }
+  ]
+}

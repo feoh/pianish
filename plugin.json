@@ -1,0 +1,21 @@
+{
+  "slug": "pianish",
+  "name": "pianish",
+  "version": "2.0.0",
+  "license": "MIT",
+  "brand": "pianish",
+  "author": "feoh",
+  "authorUrl": "https://github.com/feoh",
+  "manualUrl": "https://github.com/feoh/pianish#readme",
+  "sourceUrl": "https://github.com/feoh/pianish",
+  "description": "Sample-free models of piano and other struck strings",
+  "modules": [
+    {
+      "slug": "StruckStrings",
+      "name": "Struck Strings",
+      "description": "Polyphonic grand piano, hammered dulcimer, and cimbalom with adjustable hammer and string behavior",
+      "tags": ["Physical modeling", "Polyphonic", "Synth voice"],
+      "keywords": "piano hammered dulcimer cimbalom modal acoustic"
+    }
+  ]
+}
