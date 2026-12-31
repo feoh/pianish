@@ -11,7 +11,7 @@ enum class Instrument { Grand, Dulcimer, Cimbalom };
 
 struct Settings {
 	Instrument instrument = Instrument::Grand;
-	float hardness = 0.53f;
+	float hardness = 0.70f;
 	float position = 0.5f;
 	float decay = 0.5f;
 	float spread = 0.4f;
@@ -69,7 +69,7 @@ public:
 			return;
 		const float midi = bound(60.f + 12.f * pitchVolts, 21.f, 108.f, 60.f);
 		const float frequency = 440.f * std::exp2((midi - 69.f) / 12.f);
-		const float hardness = unit(settings.hardness, 0.53f);
+		const float hardness = unit(settings.hardness, 0.70f);
 		const float position = unit(settings.position, 0.5f);
 		const float decay = std::exp2(4.f * (unit(settings.decay, 0.5f) - 0.5f));
 		const float spread = unit(settings.spread, 0.4f);

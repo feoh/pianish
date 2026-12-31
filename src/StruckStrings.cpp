@@ -62,7 +62,7 @@ struct StruckStrings : Module {
 			{instrumentNames.begin(), instrumentNames.end()})->description = "Selects the instrument for new strikes.";
 		configButton(TRIG_PARAM, "Audition strike")->description =
 			"Plays while GATE is unpatched. Defaults to C4 and 70% velocity without pitch or velocity CV.";
-		configParam(HARDNESS_PARAM, 0.f, 1.f, 0.53f, "Mallet hardness", "%", 0.f, 100.f)->description =
+		configParam(HARDNESS_PARAM, 0.f, 1.f, 0.70f, "Mallet hardness", "%", 0.f, 100.f)->description =
 			"Brighter attack at higher settings. Applies to new strikes.";
 		configParam(POSITION_PARAM, 0.f, 1.f, 0.50f, "Strike position", "%", 0.f, 100.f)->description =
 			"Changes where the string is struck and which harmonics ring. Applies to new strikes.";
