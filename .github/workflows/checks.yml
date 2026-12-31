@@ -32,6 +32,8 @@ jobs:
           curl -fsSL --retry 3 "https://vcvrack.com/downloads/Rack-SDK-${SDK_VERSION}-lin-x64.zip" -o rack-sdk.zip
           echo "${SDK_SHA256}  rack-sdk.zip" | sha256sum --check
           unzip -q rack-sdk.zip -d "$RUNNER_TEMP"
+      - name: Install libRack's audio runtime libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libjack-jackd2-0 libpulse0
       - name: Build local-test package
         run: make -j2 test-rack dist RACK_DIR="$RUNNER_TEMP/Rack-SDK"
       - name: Verify archive layout
