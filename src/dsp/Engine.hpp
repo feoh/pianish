@@ -131,6 +131,11 @@ public:
 				const float r = radius(t60);
 				const float phase = 2.f * pi * f / sampleRate_;
 				voice.x[i] = amplitude;
+				// Partials and unison strings radiate unevenly to each side. The
+				// offset is added left and subtracted right, so mono is unaffected.
+				// A lone string's fundamental stays put to keep the bass anchored.
+				const bool leftward = ((n & 2) == 0) == (s == 0);
+				voice.side[i] = p.strings == 1 && n == 1 ? 0.f : (leftward ? stereoWidth : -stereoWidth);
 				voice.cosine[i] = r * std::cos(phase);
 				voice.sine[i] = r * std::sin(phase);
 			}
@@ -161,12 +166,14 @@ public:
 			--v.remaining;
 			v.attack = std::min(1.f, v.attack + attackStep_);
 			float sample = 0.f;
+			float side = 0.f;
 			for (int i = 0; i < v.count; ++i) {
 				const float x = v.x[i];
 				const float y = v.y[i];
 				v.x[i] = v.cosine[i] * x - v.sine[i] * y;
 				v.y[i] = v.sine[i] * x + v.cosine[i] * y;
 				sample += v.y[i];
+				side += v.side[i] * v.y[i];
 			}
 			if (v.noiseAmount > 0.000002f) {
 				v.noiseSeed ^= v.noiseSeed << 13;
@@ -181,9 +188,11 @@ public:
 			// Leave residual energy in the board when the string damper closes.
 			// The short end fade prevents tiny discontinuities at the CPU cutoff.
 			const float endFade = std::min(1.f, static_cast<float>(v.remaining) * attackStep_);
-			v.last = sample * v.attack * endFade * v.damper;
-			dry.left += v.last * v.panL;
-			dry.right += v.last * v.panR;
+			const float envelope = v.attack * endFade * v.damper;
+			v.last = sample * envelope;
+			v.lastSide = side * envelope;
+			dry.left += v.last * v.panL + v.lastSide;
+			dry.right += v.last * v.panR - v.lastSide;
 			if (v.grand)
 				pianoDrive += v.last;
 		}
@@ -195,7 +204,7 @@ public:
 			pedalFade_ = sustain ? 1.f : pedalFade_ * pedalFall_;
 			for (std::size_t i = 0; i < sympathetic_.size(); ++i) {
 				const float y = resonate(sympathetic_[i], excitation);
-				const float pan = 0.22f + 0.56f * static_cast<float>(i) / 87.f;
+				const float pan = 0.10f + 0.80f * static_cast<float>(i) / 87.f;
 				ringing.left += (1.f - pan) * y;
 				ringing.right += pan * y;
 			}
@@ -212,8 +221,8 @@ public:
 		Stereo wet{};
 		for (std::size_t i = 0; i < board_.size(); ++i) {
 			const float y = resonate(board_[i], drive);
-			wet.left += y * (i % 2 == 0 ? 1.15f : 0.72f);
-			wet.right += y * (i % 2 == 0 ? 0.72f : 1.15f);
+			wet.left += y * (i % 2 == 0 ? 1.40f : 0.47f);
+			wet.right += y * (i % 2 == 0 ? 0.47f : 1.40f);
 		}
 		return {dry.left + bodyMix_ * wet.left, dry.right + bodyMix_ * wet.right};
 	}
@@ -223,6 +232,8 @@ private:
 	static constexpr int partials = 28;
 	static constexpr int modes = 3 * partials;
 	static constexpr int poolSize = 2 * channels;
+	// Below the smallest pan gain (0.42), so no partial flips polarity.
+	static constexpr float stereoWidth = 0.40f;
 
 	struct Profile {
 		int strings;
@@ -230,8 +241,8 @@ private:
 	};
 
 	struct Voice {
-		std::array<float, modes> x{}, y{}, cosine{}, sine{};
-		float damper = 0.f, damperFall = 0.f, attack = 0.f, panL = 0.f, panR = 0.f, last = 0.f;
+		std::array<float, modes> x{}, y{}, cosine{}, sine{}, side{};
+		float damper = 0.f, damperFall = 0.f, attack = 0.f, panL = 0.f, panR = 0.f, last = 0.f, lastSide = 0.f;
 		float noiseAmount = 0.f, noiseFall = 0.f, noiseFast = 0.f, noiseSlow = 0.f, fastNoise = 0.f, slowNoise = 0.f;
 		std::uint32_t noiseSeed = 0;
 		std::uint64_t strike = 0;
@@ -304,8 +315,8 @@ private:
 				victim = i;
 		}
 		Voice& stolen = voices_[victim];
-		steal_.left += stolen.last * stolen.panL;
-		steal_.right += stolen.last * stolen.panR;
+		steal_.left += stolen.last * stolen.panL + stolen.lastSide;
+		steal_.right += stolen.last * stolen.panR - stolen.lastSide;
 		retire(stolen);
 		return victim;
 	}

@@ -12,6 +12,9 @@ namespace {
 constexpr int maxChannels = struck::Engine::channels;
 constexpr float defaultVelocity = 0.70f;
 constexpr float defaultLevel = 0.70f;
+// Volts per engine unit at full level. At the default level, a sustained
+// full-velocity grand triad stays below the output's 5 V soft knee.
+constexpr float fullLevelGain = 1.5f;
 constexpr float velocityFullScale = 10.f;
 constexpr std::array<const char*, 3> instrumentNames = {"Grand", "Dulcimer", "Cimbalom"};
 constexpr std::array<struck::Instrument, 3> instruments = {
@@ -158,7 +161,7 @@ struct StruckStrings : Module {
 		sustainHigh = gateHigh(inputs[SUSTAIN_INPUT].getNormalVoltage(0.f), sustainHigh);
 		const struck::Stereo audio = engine.process(sustainHigh, body);
 		smoothedLevel += levelCoefficient * (finiteOr(params[LEVEL_PARAM].getValue(), defaultLevel) - smoothedLevel);
-		const float gain = 12.f * smoothedLevel;
+		const float gain = fullLevelGain * smoothedLevel;
 		const float left = outputs[RIGHT_OUTPUT].isConnected() ? audio.left : 0.5f * audio.left + 0.5f * audio.right;
 		outputs[LEFT_OUTPUT].setChannels(1);
 		outputs[RIGHT_OUTPUT].setChannels(1);

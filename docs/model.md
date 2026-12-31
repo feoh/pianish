@@ -21,8 +21,9 @@ motivated and voiced by parameter choice, not fitted to a recording.
   courses in its upper register.
 - **Dampers and body.** String decay and damper decay are distinct. The
   piano's high treble and all of the dulcimer are undamped. Eight resonances
-  approximate the soundboard; note register and board radiation provide the
-  stereo image. The board can continue to ring after a damper has closed.
+  approximate the soundboard; note register, board radiation, and an uneven
+  left/right split of each note's strings and partials provide the stereo
+  image. The split cancels in mono, so summing the outputs keeps the same tone. The board can continue to ring after a damper has closed.
   With the sustain jack high, the grand also drives a bank of 88 tuned
   resonances representing the fundamentals of the open strings. This is
   one-way bridge coupling, not a full coupled-string simulation.

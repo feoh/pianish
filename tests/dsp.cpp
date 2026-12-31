@@ -227,6 +227,23 @@ void voicesAndControls() {
 	}
 	require(difference > 0.01f, "body control changes radiated sound");
 	require(stereo > 0.01f, "stereo note image is not two identical channels");
+
+	// Correlation ignores level, so panning alone cannot pass this check.
+	for (const auto instrument : {Instrument::Grand, Instrument::Dulcimer, Instrument::Cimbalom}) {
+		settings = {};
+		settings.instrument = instrument;
+		Engine note;
+		note.noteOn(0, 0.f, 0.8f, settings);
+		double ll = 0., rr = 0., lr = 0.;
+		for (int i = 0; i < rate; ++i) {
+			const auto y = note.process(false, 0.55f);
+			ll += y.left * y.left;
+			rr += y.right * y.right;
+			lr += y.left * y.right;
+		}
+		const double correlation = lr / std::sqrt(ll * rr);
+		require(correlation > 0.3 && correlation < 0.97, "one note is wide in stereo but still mono-compatible");
+	}
 }
 
 } // namespace

@@ -37,7 +37,7 @@ controller to the matching inputs. Use **L/MONO** alone for mono or connect
 | **Decay** | Scales the undamped ringing time from ¼× to 4× the instrument default. The damper still cuts released piano and cimbalom notes short. |
 | **Spread** | Detunes the unison strings within a note. Has no effect on the grand's single-string bass. |
 | **Body** | Adjusts the soundboard's contribution, including on notes already sounding. |
-| **Level** | Adjusts both outputs. A soft knee limits peaks from large chords. |
+| **Level** | Adjusts both outputs. The default leaves room for a loud sustained triad on the grand; a soft knee above 5 V limits larger peaks. |
 | **Trig** | Auditions a note when the **GATE** input is unpatched; it is held for as long as the button is down. |
 
 The model reads pitch, velocity, instrument, hardness, position, decay, and
