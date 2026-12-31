@@ -21,13 +21,31 @@
       "plugin": "pianish",
       "model": "StruckStrings",
       "version": "2.0.0",
-      "pos": [8, 0]
+      "pos": [11, 0]
     },
     {
       "id": 3,
       "plugin": "Core",
       "model": "AudioInterface2",
-      "pos": [28, 0]
+      "pos": [31, 0]
+    },
+    {
+      "id": 4,
+      "plugin": "Fundamental",
+      "model": "Push",
+      "pos": [8, 0],
+      "data": {
+        "hold": true
+      }
+    },
+    {
+      "id": 5,
+      "plugin": "Core",
+      "model": "Notes",
+      "pos": [0, 1],
+      "data": {
+        "text": "PUSH is the sustain pedal. It starts held down, so notes ring on and the other strings resonate. Click HOLD to lift the pedal; PUSH then presses it only while you hold the button."
+      }
     }
   ],
   "cables": [
@@ -70,6 +88,14 @@
       "inputModuleId": 3,
       "inputId": 1,
       "color": "#3695ef"
+    },
+    {
+      "id": 6,
+      "outputModuleId": 4,
+      "outputId": 1,
+      "inputModuleId": 2,
+      "inputId": 3,
+      "color": "#8b4ade"
     }
   ]
 }

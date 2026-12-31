@@ -18,7 +18,10 @@ piano. See [the model notes](docs/model.md) for what's modeled and what's not.
    select your MIDI device in **MIDI → CV**. The example uses eight voices.
    QWERTY has fixed velocity; use a velocity-sensitive keyboard or sequencer to
    try soft and hard strikes.
-4. To audition without a controller, unplug **GATE** on Struck Strings and
+4. The example holds the sustain pedal down with VCV Fundamental's **Push**
+   patched into **SUS**, so notes ring on. Click **HOLD** on Push to lift the
+   pedal; its big button then presses the pedal only while you hold it.
+5. To audition without a controller, unplug **GATE** on the Pianish panel and
    click **TRIG**. If **V/OCT** and **VEL** are also unplugged, it plays C4
    at 70% velocity.
 
