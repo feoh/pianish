@@ -3,7 +3,8 @@
 The synthesis core is `src/dsp/Engine.hpp`, independent of Rack. It uses
 modal synthesis: each string is a bank of damped sinusoidal modes, each
 advanced by a damped complex rotation. The profiles are physically
-motivated and voiced by parameter choice, not fitted to a recording.
+motivated. The grand's low partials are voiced against acoustic references;
+no recorded audio is used for synthesis.
 
 - **Pitch and stiffness.** For a string with stiffness coefficient B,
   partial n is set to f₁ × n × sqrt((1 + B × n²) / (1 + B)). This preserves
@@ -14,6 +15,17 @@ motivated and voiced by parameter choice, not fitted to a recording.
   which modes are excited. Shorter hammer contact increasingly excites high
   modes. Velocity affects contact and energy separately, and a short filtered
   noise transient approximates the mechanical strike.
+- **Grand voicing.** At a fifth, the lower key's third partial and the
+  upper key's second partial almost coincide. When equally strong they can
+  periodically cancel, making a held chord sound hollow. The grand adjusts
+  the amplitudes of partials 2–4 per key, not the EQ of the mixed chord.
+  `grandVoicing` interpolates hand-tuned dB trims every three semitones
+  from C2 to C6, holding the end values beyond that range. Fractional CV
+  follows the same curve. The fundamental, tuning and decay are unchanged.
+  The guide was the balance of partials in Alexander Holm's Salamander
+  Grand Piano, with a cross-check against Zenph Studios' Yamaha Disklavier
+  Pro ([FreePats](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html)).
+  These are voicing choices, not a transcription of either instrument.
 - **Unison and loss.** The piano has one string in the low bass, two in the
   upper bass, and three above it. Slight detuning and different decay rates
   produce beating and a two-stage decay. Upper partials decay more quickly
@@ -44,6 +56,7 @@ smaller ranges.
 `make test` checks fundamental tuning across registers and sample rates,
 stretched upper partials, strike-position effects, velocity, damping and
 sustain, decay, tail-pool exhaustion, sample-rate reset, and stereo/body
-response. Human listening is the next calibration step: test attacks and the
-decay of repeated notes and sustained chords against the target instrument
-before treating this as a realistic piano replacement.
+response. The grand chord regression tracks the shared partial relative
+to the whole chord in overlapping 200 ms windows. It checks for excessive
+cancellation, not an exact waveform or a perceptual score. Audition attacks,
+repeated notes and sustained chords at matched loudness as well.

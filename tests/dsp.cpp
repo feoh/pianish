@@ -112,6 +112,50 @@ void excitation() {
 	require(rms(silent, rate / 10) == 0., "zero velocity stays silent");
 }
 
+// In a major triad the root's third partial nearly coincides with the
+// fifth's second. Track their beating relative to the fading chord, not
+// the absolute drop in level. A 200 ms Hann window resolves both together.
+double sharedPartialSwing(int root, bool sustain) {
+	Engine engine;
+	int channel = 0;
+	for (int interval : {0, 4, 7})
+		engine.noteOn(channel++, volts(root + interval), 0.7f, {});
+	std::vector<struck::Stereo> chord(rate * 11 / 10);
+	for (auto& frame : chord)
+		frame = engine.process(sustain, 0.55f);
+
+	const double frequency = 3. * 440. * std::exp2((root - 69) / 12.);
+	std::vector<float> left(rate / 5), right(rate / 5);
+	double low = std::numeric_limits<double>::max(), high = 0.;
+	for (std::size_t start = 0; start + left.size() <= chord.size(); start += rate / 20) {
+		double power = 0.;
+		for (std::size_t i = 0; i < left.size(); ++i) {
+			left[i] = chord[start + i].left;
+			right[i] = chord[start + i].right;
+			power += left[i] * left[i] + right[i] * right[i];
+		}
+		const double l = spectral(left, frequency), r = spectral(right, frequency);
+		const double fraction = (l * l + r * r) * left.size() / power;
+		require(fraction > 0.0001, "shared partial remains audible throughout the chord");
+		low = std::min(low, fraction);
+		high = std::max(high, fraction);
+	}
+	return 10. * std::log10(high / low);
+}
+
+void grandVoicing() {
+	// The original Grand swung 15–19 dB here. Allow natural beating and
+	// some latitude for voicing without letting the partial disappear.
+	for (int root : {48, 54, 60, 66, 69})
+		require(sharedPartialSwing(root, false) < 12., "grand fifth avoids deep periodic cancellation");
+	require(sharedPartialSwing(60, true) < 10., "pedaled C major keeps a stable shared partial");
+
+	// Don't achieve a flatter chord by removing the third partial entirely.
+	const auto middleC = render({}, 60.f, 0.7f);
+	const double third = spectral(middleC, 785.75) / spectral(middleC, 261.63);
+	require(third > 0.09 && third < 0.22, "middle C has a subdued but distinct third partial");
+}
+
 void dampersAndTail() {
 	for (const auto instrument : {Instrument::Grand, Instrument::Dulcimer, Instrument::Cimbalom}) {
 		Settings settings;
@@ -251,8 +295,9 @@ void voicesAndControls() {
 int main() {
 	pitchAndStiffness();
 	excitation();
+	grandVoicing();
 	dampersAndTail();
 	instrumentColors();
 	voicesAndControls();
-	std::cout << "DSP checks passed: tuning, stiffness, excitation, damping, instrument profiles, polyphony, and body\n";
+	std::cout << "DSP checks passed: tuning, stiffness, excitation, grand voicing, damping, instrument profiles, polyphony, and body\n";
 }

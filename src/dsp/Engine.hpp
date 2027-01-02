@@ -105,6 +105,9 @@ public:
 		const float strikePosition = p.position * std::exp2(2.f * (position - 0.5f));
 		const float fundamentalCoupling = std::sin(pi * strikePosition);
 		const float level = 0.62f * std::pow(velocity, 1.55f) / std::sqrt(static_cast<float>(p.strings));
+		std::array<float, 3> voicing{};
+		if (voice.grand)
+			voicing = grandVoicing(midi);
 		const float detune[] = {0.f, -1.f, 0.71f};
 		const float stringWeight[] = {1.f, 0.69f, 0.57f};
 		const float stringLife[] = {1.f, 0.66f, 0.83f};
@@ -123,7 +126,9 @@ public:
 				// Approximate bridge radiation: low partials dominate, but the
 				// string's boundary velocity carries a substantial upper spectrum.
 				const float radiation = std::pow(harmonic, -p.slope);
-				const float amplitude = level * stringWeight[s] * strike * hammer * radiation * nyquistFade;
+				float amplitude = level * stringWeight[s] * strike * hammer * radiation * nyquistFade;
+				if (voice.grand && n >= 2 && n <= 4)
+					amplitude *= voicing[n - 2];
 				if (std::abs(amplitude) < 0.000002f)
 					continue;
 				const int i = voice.count++;
@@ -279,6 +284,29 @@ private:
 	float radius(float t60) const { return std::exp(-6.9077553f / (t60 * sampleRate_)); }
 
 	float pole(float time) const { return std::exp(-1.f / (time * sampleRate_)); }
+
+	// Radiation trims in dB for partials 2, 3 and 4, every minor third
+	// from C2 to C6. Interpolate at the actual pitch (including fractional
+	// CV), once per strike. A root's third partial should not routinely
+	// match the strength of the second partial a fifth above it.
+	static std::array<float, 3> grandVoicing(float midi) {
+		static constexpr float trims[][3] = {
+			{ 1,   0,   0}, { 2,  -1,   0}, { 1,  -3,  -4}, { 0,  -5,  -3}, // C2–A2
+			{-1,  -7,  -5}, {-1,  -5,  -3}, { 1,  -6,  -2}, { 2,  -5,  -1}, // C3–A3
+			{ 1, -10,  -3}, { 2,  -8,  -2}, { 1,  -9,  -5}, {-1, -10,  -7}, // C4–A4
+			{-4, -10,  -9}, {-5, -13,  -8}, {-6, -14, -10}, {-4, -10,  -6}, // C5–A5
+			{-2,  -7,  -5} // C6
+		};
+		constexpr int last = sizeof(trims) / sizeof(trims[0]) - 1;
+		const float index = bound((midi - 36.f) / 3.f, 0.f, last);
+		const int i = std::min(last - 1, static_cast<int>(index));
+		std::array<float, 3> gains{};
+		for (std::size_t j = 0; j < gains.size(); ++j) {
+			const float db = trims[i][j] + (index - i) * (trims[i + 1][j] - trims[i][j]);
+			gains[j] = std::pow(10.f, db / 20.f);
+		}
+		return gains;
+	}
 
 	static Profile profile(Instrument instrument, float midi) {
 		const float pitch = (midi - 21.f) / 87.f;
