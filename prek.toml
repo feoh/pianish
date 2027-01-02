@@ -12,6 +12,6 @@ files = '^(src/dsp/|tests/dsp\.cpp|Makefile$)'
 [[repos.hooks]]
 id = "manifest"
 name = "Check Rack manifest and example JSON"
-entry = "jq -e ."
+entry = "bash tests/check-json.sh"
 language = "system"
 files = '(^plugin\.json$|^examples/.*\.vcv$)'
